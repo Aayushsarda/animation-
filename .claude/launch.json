@@ -1,0 +1,53 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-l", "3456", "/Users/aayushsarda/Desktop/spotdraft"],
+      "port": 3456
+    },
+    {
+      "name": "1-to-1-website",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/aayushsarda/Desktop/1-to-1-website"],
+      "port": 3457,
+      "autoPort": true
+    },
+    {
+      "name": "3d-badge",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/aayushsarda/Desktop/1-to-1-website/3d-badge", "run", "dev", "--", "--port", "5173"],
+      "port": 5173,
+      "autoPort": true
+    },
+    {
+      "name": "portfolio-3d",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/aayushsarda/Desktop/claude/animation", "run", "dev", "--", "--port", "5184"],
+      "port": 5184,
+      "autoPort": true
+    },
+    {
+      "name": "blink-site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/aayushsarda/Desktop/claude/animation/blink-site"],
+      "port": 3460,
+      "autoPort": true
+    },
+    {
+      "name": "typography",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/aayushsarda/Desktop/typography", "run", "dev", "--", "--port", "5190"],
+      "port": 5190,
+      "autoPort": true
+    },
+    {
+      "name": "OvaryReacted",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/aayushsarda/Desktop/aakriti done/OvaryReacted/public"],
+      "port": 3000,
+      "autoPort": true
+    }
+  ]
+}

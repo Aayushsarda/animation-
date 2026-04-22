@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Blinking Girl</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #ffffff; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { width: min(70vh, 90vw); }
+  #stage svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+<script>
+(async () => {
+  const res = await fetch('girl.svg');
+  const svgText = await res.text();
+  const stage = document.getElementById('stage');
+  stage.innerHTML = svgText;
+  const svg = stage.querySelector('svg');
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // Hide all original eye-detail paths so we can replace them with the
+  // CodePen-style circle eyes. Also hide the glasses entirely.
+  const oldEyeIds = [
+    'Vector_46', 'Vector_47', 'Vector_48', 'Vector_49',
+    'Vector_50', 'Vector_51', 'Vector_52',
+    'Vector_54', 'Vector_55', 'Vector_56', 'Vector_57',
+    'Vector_80', 'Vector_81',
+  ];
+  const glassesIds = [
+    'Vector_62', 'Vector_63', 'Vector_65',
+    'Vector_67', 'Vector_68', 'Vector_70', 'Vector_72',
+  ];
+  [...oldEyeIds, ...glassesIds].forEach(id => {
+    const el = svg.querySelector('#' + id);
+    if (el) el.remove();
+  });
+
+  // The skin sockets (Vector_45 / Vector_53) stay in place as the area
+  // behind the eyes — they show through during blinks.
+  const socketIds = ['Vector_45', 'Vector_53'];
+  socketIds.forEach(id => {
+    const el = svg.querySelector('#' + id);
+    if (el) el.classList.add('eye-socket');
+  });
+
+  // White sclera + black pupil that orbits inside the white toward the cursor.
+  const eyes = [
+    { cx: 308, cy: 185, R: 17, r: 13 },  // left
+    { cx: 412, cy: 183, R: 16, r: 12.5 }, // right
+  ];
+
+  // Insert eye groups before the glasses frames so the lenses (and frame)
+  // render on top — keeps the artwork intact.
+  const glassesAnchor = svg.querySelector('#Vector_62')
+    || svg.querySelector('#Vector_63')
+    || svg.querySelector('#Vector_65');
+
+  const pupils = [];
+  const eyeGroups = [];
+
+  eyes.forEach(({ cx, cy, R, r }) => {
+    const g = document.createElementNS(ns, 'g');
+    g.classList.add('eye-new');
+
+    const sclera = document.createElementNS(ns, 'circle');
+    sclera.setAttribute('cx', cx);
+    sclera.setAttribute('cy', cy);
+    sclera.setAttribute('r', R);
+    sclera.setAttribute('fill', '#ffffff');
+
+    const pupil = document.createElementNS(ns, 'circle');
+    pupil.setAttribute('cx', cx);
+    pupil.setAttribute('cy', cy);
+    pupil.setAttribute('r', r);
+    pupil.setAttribute('fill', '#0D0D20');
+
+    g.appendChild(sclera);
+    g.appendChild(pupil);
+
+    // Eyelashes: short tick marks fanning across the top arc of the sclera.
+    const lashAngles = [-130, -110, -90, -70, -50];
+    lashAngles.forEach((deg) => {
+      const a = deg * Math.PI / 180;
+      const innerR = R + 0.5;
+      const outerR = R + (Math.abs(deg + 90) < 25 ? 7 : 5.5); // longer in middle
+      const x1 = cx + innerR * Math.cos(a);
+      const y1 = cy + innerR * Math.sin(a);
+      const x2 = cx + outerR * Math.cos(a);
+      const y2 = cy + outerR * Math.sin(a);
+      const lash = document.createElementNS(ns, 'line');
+      lash.setAttribute('x1', x1.toFixed(2));
+      lash.setAttribute('y1', y1.toFixed(2));
+      lash.setAttribute('x2', x2.toFixed(2));
+      lash.setAttribute('y2', y2.toFixed(2));
+      lash.setAttribute('stroke', '#1a1a1a');
+      lash.setAttribute('stroke-width', '1.6');
+      lash.setAttribute('stroke-linecap', 'round');
+      g.appendChild(lash);
+    });
+
+    if (glassesAnchor && glassesAnchor.parentNode) {
+      glassesAnchor.parentNode.insertBefore(g, glassesAnchor);
+    } else {
+      svg.appendChild(g);
+    }
+
+    pupils.push({ el: pupil, cx, cy, R, r });
+    eyeGroups.push(g);
+  });
+
+  // Convert a screen point to SVG-viewBox coords.
+  const svgPoint = svg.createSVGPoint();
+  const toSvgCoords = (clientX, clientY) => {
+    svgPoint.x = clientX;
+    svgPoint.y = clientY;
+    return svgPoint.matrixTransform(svg.getScreenCTM().inverse());
+  };
+
+  // CodePen technique: pupil orbits the sclera center at radius (R - r),
+  // staying inside the eye.
+  document.addEventListener('mousemove', (ev) => {
+    const p = toSvgCoords(ev.clientX, ev.clientY);
+    pupils.forEach(({ el, cx, cy, R, r }) => {
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      el.setAttribute(
+        'transform',
+        `rotate(${angle.toFixed(2)} ${cx} ${cy}) translate(${R - r} 0)`
+      );
+    });
+  });
+
+  // Blink: fade the new eye groups; skin socket behind shows through.
+  const blink = () => {
+    anime.timeline({
+      complete: () => setTimeout(blink, 2200 + Math.random() * 2500),
+    })
+    .add({
+      targets: '.eye-new',
+      opacity: [1, 0],
+      duration: 90,
+      easing: 'easeInQuad',
+    })
+    .add({
+      targets: '.eye-new',
+      opacity: [0, 1],
+      duration: 130,
+      easing: 'easeOutQuad',
+    }, '+=70');
+  };
+  blink();
+
+  // Subtle "breathing": a slow vertical bob on the whole illustration.
+  anime({
+    targets: '#stage',
+    translateY: [0, -6],
+    direction: 'alternate',
+    loop: true,
+    duration: 2600,
+    easing: 'easeInOutSine',
+  });
+
+  // Gentle head sway: rotate the SVG a hair side to side, out of phase
+  // with the breathing so the motion never feels mechanical.
+  anime({
+    targets: '#stage svg',
+    rotate: [-1.2, 1.2],
+    direction: 'alternate',
+    loop: true,
+    duration: 4200,
+    easing: 'easeInOutSine',
+  });
+})();
+</script>
+</body>
+</html>

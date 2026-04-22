@@ -1,0 +1,27 @@
+{
+  "name": "animation",
+  "version": "1.0.0",
+  "description": "Comprehensive animation plugin bundling 25 skills for web animation, 3D graphics, motion design, and interactive experiences — covering Three.js, GSAP, Framer Motion, React Three Fiber, Babylon.js, Anime.js, Lottie, Rive, Spline, Locomotive Scroll, Barba.js, A-Frame WebXR, PixiJS, PlayCanvas, Blender pipelines, and more.",
+  "author": {
+    "name": "Aayush Sarda",
+    "email": "aayush06sarda@gmail.com"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "animation",
+    "3d",
+    "motion",
+    "webgl",
+    "threejs",
+    "gsap",
+    "framer-motion",
+    "react-three-fiber",
+    "babylonjs",
+    "lottie",
+    "rive",
+    "scroll",
+    "interactive",
+    "webxr"
+  ],
+  "skills": "./skills/"
+}
